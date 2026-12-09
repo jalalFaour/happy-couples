@@ -1,0 +1,412 @@
+openapi: 3.0.3
+info:
+  title: هابي كوبلز (Happy Couples) API
+  description: >-
+    Arabic-only lingerie catalog storefront with cart and WhatsApp ordering.
+    Public endpoints serve the storefront; /api/admin/* endpoints require a
+    logged-in admin (httpOnly JWT cookie). Unified error shape:
+    { error: { code, message, details? } } with Arabic messages.
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000
+  - url: https://your-domain.com
+tags:
+  - name: Store
+  - name: Products
+  - name: Cart
+  - name: Analytics
+  - name: Auth
+  - name: Admin
+paths:
+  /api/store/home:
+    get:
+      tags: [Store]
+      summary: Home payload
+      responses:
+        '200': { description: OK }
+  /api/settings/public:
+    get:
+      tags: [Store]
+      summary: Public settings
+      responses:
+        '200': { description: OK }
+  /api/categories:
+    get:
+      tags: [Store]
+      summary: Active categories
+      responses:
+        '200': { description: OK }
+  /api/products:
+    get:
+      tags: [Products]
+      summary: List products
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, price_asc, price_desc, bestselling], default: newest } }
+        - { name: inStock, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 12 } }
+      responses:
+        '200': { description: OK }
+  /api/products/{slug}:
+    get:
+      tags: [Products]
+      summary: Product by slug
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/carts:
+    post:
+      tags: [Cart]
+      summary: Create cart
+      responses:
+        '201': { description: Created }
+  /api/carts/{token}:
+    get:
+      tags: [Cart]
+      summary: Get enriched cart
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/carts/{token}/items:
+    put:
+      tags: [Cart]
+      summary: Upsert cart line
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/carts/{token}/items/{itemId}:
+    delete:
+      tags: [Cart]
+      summary: Remove cart line
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+        - { name: itemId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/carts/{token}/whatsapp:
+    get:
+      tags: [Cart]
+      summary: WhatsApp summary URL
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/track:
+    post:
+      tags: [Analytics]
+      summary: Track analytics events
+      responses:
+        '200': { description: OK }
+  /api/admin/auth/login:
+    post:
+      tags: [Auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: OK }
+  /api/admin/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      responses:
+        '200': { description: OK }
+  /api/admin/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current admin
+      responses:
+        '200': { description: OK }
+  /api/admin/auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change password
+      responses:
+        '200': { description: OK }
+  /api/admin/categories:
+    get:
+      tags: [Admin]
+      summary: List categories
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create category
+      responses:
+        '201': { description: Created }
+  /api/admin/categories/{id}:
+    put:
+      tags: [Admin]
+      summary: Update category
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      summary: Delete category
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/products:
+    get:
+      tags: [Admin]
+      summary: List products
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create product
+      responses:
+        '201': { description: Created }
+  /api/admin/products/{id}:
+    get:
+      tags: [Admin]
+      summary: Get product
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    put:
+      tags: [Admin]
+      summary: Update product
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      summary: Delete product
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/products/{id}/stock:
+    patch:
+      tags: [Admin]
+      summary: Update stock
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/products/{id}/pin:
+    patch:
+      tags: [Admin]
+      summary: Toggle pin
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/products/{id}/active:
+    patch:
+      tags: [Admin]
+      summary: Toggle active
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/presets/colors:
+    get:
+      tags: [Admin]
+      summary: List color presets
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create color preset
+      responses:
+        '201': { description: Created }
+  /api/admin/presets/sizes:
+    get:
+      tags: [Admin]
+      summary: List size presets
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create size preset
+      responses:
+        '201': { description: Created }
+  /api/admin/banners:
+    get:
+      tags: [Admin]
+      summary: List banners
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create banner
+      responses:
+        '201': { description: Created }
+  /api/admin/shipping-companies:
+    get:
+      tags: [Admin]
+      summary: List shipping companies
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create shipping company
+      responses:
+        '201': { description: Created }
+  /api/admin/carts/preview:
+    get:
+      tags: [Admin]
+      summary: Preview cart
+      parameters:
+        - { name: ref, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/orders:
+    get:
+      tags: [Admin]
+      summary: List orders
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      summary: Create order
+      responses:
+        '201': { description: Created }
+  /api/admin/orders/{id}:
+    get:
+      tags: [Admin]
+      summary: Get order
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/orders/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Update order status
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /api/admin/settings:
+    get:
+      tags: [Admin]
+      summary: Get settings
+      responses:
+        '200': { description: OK }
+    put:
+      tags: [Admin]
+      summary: Update settings
+      responses:
+        '200': { description: OK }
+  /api/admin/analytics/overview:
+    get:
+      tags: [Admin]
+      summary: Analytics overview
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: ['7d', '30d', '90d'], default: '7d' } }
+      responses:
+        '200': { description: OK }
+  /api/admin/uploads/signature:
+    get:
+      tags: [Admin]
+      summary: Upload signature
+      responses:
+        '200': { description: OK }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      in: cookie
+      name: token
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }
+    PublicSettings:
+      type: object
+      properties:
+        usdToSypRate: { type: number }
+        displayCurrency: { type: string, enum: [SYP, USD] }
+        whatsappNumber: { type: string }
+        storeName: { type: string }
+    Category:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        image: { type: string }
+        sortOrder: { type: integer }
+        isActive: { type: boolean }
+    Image:
+      type: object
+      properties:
+        publicId: { type: string }
+        url: { type: string }
+        width: { type: number }
+        height: { type: number }
+        blurDataUrl: { type: string }
+    Product:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        categoryId: { type: string }
+        priceUSD: { type: number }
+        compareAtPriceUSD: { type: number, nullable: true }
+        images: { type: array, items: { $ref: '#/components/schemas/Image' } }
+        hasVariants: { type: boolean }
+        stock: { type: integer }
+        variants: { type: array, items: { type: object } }
+        totalStock: { type: integer }
+        isActive: { type: boolean }
+        displayPrice: { type: string }
+        displayCurrency: { type: string }
+        discount: { type: integer }
+        stats: { type: object }
+    CartItem:
+      type: object
+      properties:
+        productId: { type: string }
+        variantId: { type: string, nullable: true }
+        size: { type: string, nullable: true }
+        qty: { type: integer }
+        productName: { type: string }
+        colorName: { type: string, nullable: true }
+        imageUrl: { type: string }
+        unitPriceUSD: { type: number }
+        lineTotal: { type: number }
+        available: { type: integer }
+        isUnavailable: { type: boolean }
+        isOutOfStock: { type: boolean }
+        exceedsStock: { type: boolean }
+    Cart:
+      type: object
+      properties:
+        token: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/CartItem' } }
+        totalUSD: { type: number }
+        totalDisplay: { type: string }
+        itemCount: { type: integer }
+        hasBlockers: { type: boolean }
+        editable: { type: boolean }
+        status: { type: string, enum: [active, ordered] }
