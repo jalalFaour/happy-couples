@@ -29,10 +29,19 @@ deploy           Dockerfile.api, Dockerfile.web, nginx.conf
 ## Prerequisites
 
 - Node.js ≥ 20 and npm.
-- MongoDB running as a **single-node replica set** (transactions require it). Local example:
+- MongoDB running as a **single-node replica set** (transactions require it).
+
+The easiest path is the built-in dev database script — it uses your local MongoDB install
+and initiates the replica set automatically:
 
 ```bash
-mongod --replSet rs0 --dbpath ./data/db
+npm run db:dev     # starts mongod --replSet rs0 on 127.0.0.1:27017 (keep terminal open)
+```
+
+Or start MongoDB manually as a replica set:
+
+```bash
+mongod --replSet rs0 --dbpath ./data/db --port 27017
 mongosh --eval "rs.initiate()"
 ```
 
@@ -43,9 +52,10 @@ Set `MONGO_URI=mongodb://127.0.0.1:27017/happy_couples?replicaSet=rs0` (see `.en
 ```bash
 cp .env.example .env        # then fill in JWT_SECRET, ADMIN_PASSWORD, Cloudinary keys
 npm install
-npm run seed                # creates admin + defaults + demo data (needs Mongo up)
-npm run dev:api             # API on :4000 (also serves /api-docs)
-npm run dev:web             # Vite dev server on :5173 (proxies /api → :4000)
+npm run db:dev              # terminal 1: single-node replica set (if not already running)
+npm run seed                # creates admin + defaults + demo data
+npm run dev:api             # terminal 2: API on :4000 (also serves /api-docs)
+npm run dev:web             # terminal 3: Vite dev server on :5173 (proxies /api → :4000)
 ```
 
 Storefront: http://localhost:5173 — Admin: http://localhost:5173/admin
@@ -56,8 +66,8 @@ Swagger: http://localhost:4000/api-docs
 Build and serve the compiled frontend; the API proxy is configured so the `/api` calls work.
 
 ```bash
-npm run seed         # optional: seed admin + demo data (needs MongoDB up)
-npm run start:api    # run the API in production mode on :4000 (no --watch)
+npm run db:dev       # terminal 1: single-node MongoDB replica set
+npm run start:api    # terminal 2: run the API on :4000 (no --watch)
 npm run build        # build the frontend into store/web/dist
 npm run start:web    # serve dist via `vite preview` on :4173 (SPA fallback + /api proxy)
 ```
