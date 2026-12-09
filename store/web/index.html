@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="هابي كوبلز — متجر لانجري أنيق وجميل" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFF8F6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1519" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>هابي كوبلز</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('hc-theme');
+          var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

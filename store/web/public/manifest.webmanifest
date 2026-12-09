@@ -1,0 +1,12 @@
+{
+  "name": "هابي كوبلز",
+  "short_name": "هابي كوبلز",
+  "description": "متجر لانجري أنيق وجميل",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8F6",
+  "theme_color": "#E58BA6",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}
