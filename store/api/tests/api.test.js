@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { MongoClient } from 'mongodb';
+import { findMongodBinary } from '../src/utils/mongod.js';
 
 let mongoose;
 let app;
@@ -17,9 +18,16 @@ let PRODUCT_VARIANT;
 let PRODUCT_SIMPLE;
 
 const MONGO_PORT = Number(process.env.HC_MONGO_PORT || 27019);
-const MONGO_BIN = process.env.HC_MONGOD_BINARY || 'C:\\Program Files\\MongoDB\\Server\\7.0\\bin\\mongod.exe';
+const MONGO_BIN = findMongodBinary();
 
 async function startMongoReplicaSet() {
+  if (!MONGO_BIN) {
+    throw new Error(
+      'لم يتم العثور على mongod محلي.\n' +
+        'ثبّت MongoDB (single-node replica set) أو اضبط HC_MONGOD_BINARY على مسار mongod،\n' +
+        'أو اضبط MONGOMS_SYSTEM_BINARY.'
+    );
+  }
   dbPath = fs.mkdtempSync(path.join(os.tmpdir(), 'hc-mongo-'));
   mongodProc = spawn(
     MONGO_BIN,
