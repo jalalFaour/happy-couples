@@ -1,5 +1,12 @@
 import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Load the repo-root .env regardless of the process CWD (npm workspaces and Docker
+// set the CWD to a subfolder). A local CWD .env still overrides when present.
+dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 dotenv.config();
 
 export const env = {

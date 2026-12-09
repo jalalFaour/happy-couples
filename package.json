@@ -19,6 +19,7 @@
     "start:web": "npm run preview --workspace store/web",
     "serve:web": "npx http-server store/web/dist -p 8080 -P http://localhost:4000 -c-1",
     "prepare-mongo": "npm run prepare-mongo --workspace store/api",
+    "db:dev": "npm run db:dev --workspace store/api",
     "seed": "npm run seed --workspace store/api",
     "test": "npm run test --workspace store/api",
     "lint": "npm run lint --workspace store/api"

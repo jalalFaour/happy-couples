@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
     "prepare-mongo": "node scripts/prepare-mongo.js",
+    "db:dev": "node scripts/dev-db.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src scripts tests"
