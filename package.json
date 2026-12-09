@@ -1,0 +1,16 @@
+{
+  "name": "happy-couples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "هابي كوبلز",
+  "type": "module",
+  "workspaces": ["store/api", "store/web"],
+  "scripts": {
+    "dev:api": "npm run dev --workspace store/api",
+    "dev:web": "npm run dev --workspace store/web",
+    "build:web": "npm run build --workspace store/web",
+    "seed": "npm run seed --workspace store/api",
+    "test": "npm run test --workspace store/api",
+    "lint": "npm run lint --workspace store/api"
+  }
+}
