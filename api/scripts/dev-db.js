@@ -11,7 +11,7 @@ import { findMongodBinary } from '../src/utils/mongod.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.HC_MONGO_PORT || 27017);
-const DB_PATH = process.env.HC_MONGO_DBPATH || path.resolve(__dirname, '../../../.mongodb-data');
+const DB_PATH = process.env.HC_MONGO_DBPATH || path.resolve(__dirname, '../.mongodb-data');
 const REPL_SET = 'rs0';
 const HOST = '127.0.0.1';
 const BASE_URI = `mongodb://${HOST}:${PORT}`;

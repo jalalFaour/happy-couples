@@ -1,4 +1,11 @@
-export const API_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? '/happy_couples/api' : '/api');
+// ──────────────────────────────────────────────────────────────────────────
+// API BASE URL — change this ONE line when you change hosts. No trailing "/".
+// Examples:
+//   'http://localhost:4000/api'    → local API during development
+//   'https://api.example.com/api'  → API on its own domain
+//   '/api'                         → same origin (behind a reverse proxy)
+// ──────────────────────────────────────────────────────────────────────────
+export const API_BASE = 'http://localhost:4000/api';
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {

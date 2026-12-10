@@ -41,7 +41,7 @@ zod validation, auth scoping, call services), **services** (all business logic),
 ## 2. Repository layout
 
 ```
-/store/api            Express + Mongoose API
+/api                  Express + Mongoose API
   src/config          env, db, cloudinary, jwt
   src/models          Mongoose schemas + indexes
   src/routes          router wiring
@@ -53,7 +53,7 @@ zod validation, auth scoping, call services), **services** (all business logic),
   src/server.js       connect + listen
   scripts/seed.js     admin + defaults + demo data
   tests/              vitest + supertest + mongodb-memory-server
-/store/web            Vue 3 + Vite + Tailwind (storefront + admin)
+/web                  Vue 3 + Vite + Tailwind (storefront + admin)
   src/api             API client (no mocks)
   src/stores          Pinia stores
   src/views/store     storefront pages

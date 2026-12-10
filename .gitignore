@@ -8,7 +8,7 @@ build/
 .vscode/
 coverage/
 .nyc_output/
-store/api/tests/.tmp/
+api/tests/.tmp/
 npm-debug.log*
 .mongodb/
 .mongodb-data/

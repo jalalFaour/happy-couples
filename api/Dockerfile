@@ -1,7 +1,7 @@
 # Stage 1: install production dependencies
 FROM node:20-alpine AS deps
 WORKDIR /app
-COPY store/api/package.json ./
+COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 
 # Stage 2: runtime
@@ -9,11 +9,11 @@ FROM node:20-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 
-COPY store/api/src ./src
-COPY store/api/scripts ./scripts
+COPY src ./src
+COPY scripts ./scripts
 COPY docs ./docs
 COPY --from=deps /app/node_modules ./node_modules
-COPY store/api/package.json ./
+COPY package.json ./
 
 RUN addgroup -S nodejs && adduser -S nodejs -G nodejs
 USER nodejs
