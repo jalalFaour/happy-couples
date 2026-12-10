@@ -6,7 +6,6 @@ import BottomNav from '@/components/BottomNav.vue';
 import BannerCarousel from '@/components/BannerCarousel.vue';
 import CategoryChips from '@/components/CategoryChips.vue';
 import ProductGrid from '@/components/ProductGrid.vue';
-import ProductCard from '@/components/ProductCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { storeApi } from '@/api/store.js';
 import { strings } from '@/strings.js';
@@ -14,7 +13,7 @@ import { strings } from '@/strings.js';
 const route = useRoute();
 const router = useRouter();
 
-const home = reactive({ banners: [], categories: [], bestSellers: [], settings: null });
+const home = reactive({ banners: [], categories: [], settings: null });
 const products = ref([]);
 const page = ref(1);
 const hasMore = ref(false);
@@ -38,7 +37,6 @@ async function loadHome() {
     const res = await storeApi.home();
     home.banners = res.banners;
     home.categories = res.categories;
-    home.bestSellers = res.bestSellers;
     home.settings = res.settings;
   } catch {
     error.value = true;
@@ -127,14 +125,6 @@ watch(() => route.query.category, (v) => {
             {{ strings.inStockOnly }}
           </label>
         </div>
-        <section v-if="home.bestSellers.length" class="mb-6">
-          <h2 class="mb-3 text-lg font-bold text-text">{{ strings.bestSellers }}</h2>
-          <div class="no-scrollbar flex gap-3 overflow-x-auto pb-1">
-            <div v-for="p in home.bestSellers" :key="p.id" class="w-40 shrink-0">
-              <ProductCard :product="p" />
-            </div>
-          </div>
-        </section>
         <div v-if="error && products.length === 0" class="py-16 text-center">
           <EmptyState :title="strings.errorGeneric" />
           <button class="mt-4 rounded-full bg-primary-strong px-6 py-2.5 text-sm font-bold text-white press" @click="loadProducts(true)">{{ strings.retry }}</button>

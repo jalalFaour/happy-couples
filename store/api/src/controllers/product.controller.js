@@ -4,7 +4,7 @@ import { getSettings } from '../models/Settings.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { send, sendList } from '../utils/send.js';
 import { Errors } from '../utils/ApiError.js';
-import { productCard, withDisplay } from '../services/product.service.js';
+import { productCard, bestSellerIdSet, withDisplay } from '../services/product.service.js';
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -34,12 +34,13 @@ export const list = asyncHandler(async (req, res) => {
     ];
   }
 
-  const [items, total] = await Promise.all([
+  const [items, total, bestSellerIds] = await Promise.all([
     Product.find(filter).sort(SORT_MAP[sort]).skip((page - 1) * limit).limit(limit).lean(),
-    Product.countDocuments(filter)
+    Product.countDocuments(filter),
+    bestSellerIdSet(settings)
   ]);
 
-  return sendList(res, { items: items.map((p) => productCard(p, settings)), page, limit, total, hasMore: page * limit < total });
+  return sendList(res, { items: items.map((p) => productCard(p, settings, { bestSellerIds })), page, limit, total, hasMore: page * limit < total });
 });
 
 export const getBySlug = asyncHandler(async (req, res) => {

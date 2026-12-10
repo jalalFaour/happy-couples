@@ -2,7 +2,6 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import StoreHeader from '@/components/StoreHeader.vue';
-import BottomNav from '@/components/BottomNav.vue';
 import ProductGallery from '@/components/ProductGallery.vue';
 import ColorSwatches from '@/components/ColorSwatches.vue';
 import SizePills from '@/components/SizePills.vue';
@@ -107,7 +106,7 @@ onMounted(load);
 <template>
   <div class="min-h-screen">
     <StoreHeader />
-    <main class="px-4 pb-40 md:pb-16">
+    <main class="px-4 pb-28 md:pb-16">
       <div class="mx-auto max-w-[1000px]">
         <div v-if="loading"><SkeletonCard /></div>
         <div v-else-if="error || !product" class="py-16 text-center">
@@ -161,6 +160,5 @@ onMounted(load);
         <button class="flex-1 rounded-full bg-primary-strong py-3 text-center text-sm font-bold text-white transition press disabled:opacity-50" :disabled="!canAdd || adding" @click="addToCart">{{ strings.addToCart }}</button>
       </div>
     </div>
-    <BottomNav />
   </div>
 </template>

@@ -23,9 +23,13 @@ export function withDisplay(product, settings) {
   return { ...product, displayPrice, displayCurrency, compareAtDisplayPrice: compareAt, discount };
 }
 
-export function productCard(product, settings) {
+export function productCard(product, settings, opts = {}) {
   const enriched = withDisplay(product, settings);
   const colors = product.hasVariants ? product.variants.map((v) => ({ id: v._id, name: v.colorName, hex: v.colorHex })) : [];
+  const variants = product.hasVariants
+    ? product.variants.map((v) => ({ _id: v._id, colorName: v.colorName, colorHex: v.colorHex, sizes: (v.sizes || []).map((s) => ({ size: s.size, stock: s.stock })) }))
+    : [];
+  const isBestSeller = Boolean(opts.isBestSeller || (opts.bestSellerIds && opts.bestSellerIds.has(String(product._id))));
   return {
     id: enriched._id,
     slug: enriched.slug,
@@ -43,9 +47,24 @@ export function productCard(product, settings) {
     totalStock: enriched.totalStock,
     hasVariants: enriched.hasVariants,
     isActive: enriched.isActive,
+    isBestSeller,
+    isPinnedBestSeller: Boolean(enriched.isPinnedBestSeller),
+    stock: enriched.hasVariants ? 0 : (enriched.stock ?? 0),
     colors,
+    variants,
     stats: enriched.stats
   };
+}
+
+export async function bestSellerIdSet(settings) {
+  const limit = settings.bestSellerLimit || 8;
+  const filter = { isActive: true };
+  const sort = settings.bestSellerMode === 'manual'
+    ? { isPinnedBestSeller: -1, totalStock: -1, createdAt: -1 }
+    : { 'stats.sold': -1, createdAt: -1 };
+  if (settings.bestSellerMode === 'manual') filter.isPinnedBestSeller = true;
+  const products = await Product.find(filter).sort(sort).limit(limit).select('_id').lean();
+  return new Set(products.map((p) => String(p._id)));
 }
 
 export async function bestSellers(settings, limit = 8) {
@@ -55,5 +74,5 @@ export async function bestSellers(settings, limit = 8) {
   const filter = { isActive: true };
   if (settings.bestSellerMode === 'manual') filter.isPinnedBestSeller = true;
   const products = await Product.find(filter).sort(sort).limit(limit).lean();
-  return products.map((p) => productCard(p, settings));
+  return products.map((p) => productCard(p, settings, { isBestSeller: true }));
 }
