@@ -41,15 +41,19 @@ export function createApp() {
   } catch (err) {
     logger.warn({ err: err.message }, 'failed to load openapi.yaml');
   }
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec));
+  // Optional base path — e.g. Alwaysdata serves this app under a path like /happy_couples.
+  // Leave BASE_PATH empty locally; set BASE_PATH=/happy_couples on the host.
+  const raw = (env.basePath || '').trim();
+  const base = raw === '' ? '' : '/' + raw.replace(/^\/+|\/+$/g, '');
 
-  app.use('/api', globalLimiter);
-  app.use('/api', publicRoutes);
-  app.use('/api', cartRoutes);
-  app.use('/api/admin', adminRoutes);
-  app.use(miscRoutes);
+  app.use(`${base}/api-docs`, swaggerUi.serve, swaggerUi.setup(spec));
+  app.use(`${base}/api`, globalLimiter);
+  app.use(`${base}/api`, publicRoutes);
+  app.use(`${base}/api`, cartRoutes);
+  app.use(`${base}/api/admin`, adminRoutes);
+  app.use(base || '/', miscRoutes);
 
-  app.get('/health', (_req, res) => res.status(200).json({ ok: true }));
+  app.get(`${base}/health`, (_req, res) => res.status(200).json({ ok: true }));
 
   app.use(notFound);
   app.use(errorHandler);

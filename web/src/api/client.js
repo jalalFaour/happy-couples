@@ -2,10 +2,11 @@
 // API BASE URL — change this ONE line when you change hosts. No trailing "/".
 // Examples:
 //   'http://localhost:4000/api'    → local API during development
+//   '/happy_couples/api'           → Alwaysdata (API under the /happy_couples path)
 //   'https://api.example.com/api'  → API on its own domain
 //   '/api'                         → same origin (behind a reverse proxy)
 // ──────────────────────────────────────────────────────────────────────────
-export const API_BASE = 'http://localhost:4000/api';
+export const API_BASE = '/happy_couples/api';
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {
