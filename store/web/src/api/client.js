@@ -1,4 +1,4 @@
-const BASE = '/api';
+export const API_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? '/happy_couples/api' : '/api');
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {
@@ -16,7 +16,7 @@ async function raw(path, { method = 'GET', body, headers = {} } = {}) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
   }
-  const res = await fetch(BASE + path, opts);
+  const res = await fetch(API_BASE + path, opts);
   if (res.status === 204) return null;
   const text = await res.text();
   const data = text ? JSON.parse(text) : {};

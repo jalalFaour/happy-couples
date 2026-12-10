@@ -25,7 +25,7 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: env.siteUrl, credentials: true }));
+  app.use(cors());
   app.use(compression());
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false }));

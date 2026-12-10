@@ -206,7 +206,9 @@ sequenceDiagram
 
 ## 9. Assumptions
 - **Language:** project implemented in **JavaScript (ES modules)**, not TypeScript (per master spec).
-- Mongo replica-set name `rs0` expected in `MONGO_URI`; `docker-compose` provisions it.
+- Order creation uses MongoDB transactions. Local MongoDB and Docker Compose use a
+  single-node replica set named `rs0`; for Atlas, use the connection string Atlas provides
+  (Atlas manages replica-set discovery).
 - Demo/product placeholder images may use placeholder URLs (`picsum.photos`).
 - `displayCurrency` default `SYP`; `usdToSypRate` default `15000` (configurable in Settings/seed).
 - SYP rounding constant `500` defined in `src/utils/currency.js`.

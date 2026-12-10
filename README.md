@@ -29,7 +29,8 @@ deploy           Dockerfile.api, Dockerfile.web, nginx.conf
 ## Prerequisites
 
 - Node.js ≥ 20 and npm.
-- MongoDB running as a **single-node replica set** (transactions require it).
+- A MongoDB deployment that supports transactions. Atlas supports transactions on its
+  replica-set clusters; for local MongoDB, configure a single-node replica set.
 
 The easiest path is the built-in dev database script — it uses your local MongoDB install
 and initiates the replica set automatically:
@@ -45,7 +46,9 @@ mongod --replSet rs0 --dbpath ./data/db --port 27017
 mongosh --eval "rs.initiate()"
 ```
 
-Set `MONGO_URI=mongodb://127.0.0.1:27017/happy_couples?replicaSet=rs0` (see `.env.example`).
+For local development, set `MONGO_URI=mongodb://127.0.0.1:27017/happy_couples?replicaSet=rs0`
+(see `.env.example`). For MongoDB Atlas, use the connection string supplied by Atlas; do
+not add `replicaSet=rs0` to it manually.
 
 ## Local development
 
@@ -81,17 +84,28 @@ npm run serve:web    # npx http-server store/web/dist -p 8080 -P http://localhos
 
 For real production, `docker compose up -d --build` (Nginx serves the build + proxies `/api`),
 or point any static host at `store/web/dist` and proxy `/api`, `/api-docs`, `/share` to the API.
+The production frontend build uses `/happy_couples_store/` as its base path for the
+Alwaysdata deployment. Set the Alwaysdata static site root to `store/web/dist`, rebuild
+with `npm run build`, and upload the contents of `dist`. The included `.htaccess` provides
+the SPA fallback needed when refreshing routes such as `/p/example` or `/admin`. The
+production API URL defaults to `/happy_couples/api`; override it at build time with
+`VITE_API_BASE` if the API is mounted at a different URL.
 
 ## Environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `MONGO_URI` | MongoDB connection string (**must** include `?replicaSet=rs0`) |
+| `MONGO_URI` | MongoDB connection string. Local MongoDB must use a replica set; use the URI supplied by Atlas for Atlas deployments. |
 | `JWT_SECRET` | Secret for signing admin JWTs |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded once by `npm run seed` |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Direct admin image uploads |
 | `SITE_URL` | Public origin (used in WhatsApp links, sitemap, share tags) |
 | `NODE_ENV`, `PORT` | Runtime env / port |
+
+If Atlas reports that it cannot connect to any servers, check **Atlas → Network Access**
+and allow the public IP address of the machine running the API (your computer for local
+development, or the hosting provider's outbound IP in production). Do not use
+`0.0.0.0/0` as a permanent allowlist rule.
 
 ## Cloudinary setup
 

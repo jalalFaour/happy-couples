@@ -8,7 +8,9 @@ const app = createApp();
 async function start() {
   try {
     await connectDB();
-    app.listen(env.port, () => {
+    const HOST = process.env.IP || process.env.HOST || '0.0.0.0';
+
+    app.listen(env.port, HOST, () => {
       logger.info({ port: env.port, nodeEnv: env.nodeEnv }, 'server listening');
     });
   } catch (err) {

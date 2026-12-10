@@ -1,4 +1,5 @@
 import { storeApi } from '@/api/store.js';
+import { API_BASE } from '@/api/client.js';
 
 const VID_KEY = 'hc-visitor-id';
 const VISIT_KEY = 'hc-session-visit';
@@ -20,7 +21,7 @@ function flush() {
   const payload = { visitorId: visitorId(), events: queue.splice(0) };
   const body = JSON.stringify(payload);
   if (navigator.sendBeacon) {
-    navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }));
+    navigator.sendBeacon(`${API_BASE}/track`, new Blob([body], { type: 'application/json' }));
   } else {
     storeApi.track(payload).catch(() => {});
   }
